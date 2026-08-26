@@ -1,0 +1,34 @@
+---
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  thumbnail: string;
+  videoCount: number;
+}
+
+const { slug, title, description, thumbnail, videoCount } = Astro.props;
+---
+
+<article class="group">
+  <a
+    href={`/playlists/${slug}`}
+    class="block rounded-card border border-border bg-surface-alt hover:bg-surface-hover transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 overflow-hidden"
+  >
+    <div class="aspect-video w-full overflow-hidden bg-surface">
+      <img
+        src={thumbnail}
+        alt=""
+        class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+        loading="lazy"
+        width="400"
+        height="225"
+      />
+    </div>
+    <div class="p-4 sm:p-5">
+      <h3 class="font-semibold text-fg text-lg leading-snug mb-1.5 line-clamp-2">{title}</h3>
+      <p class="text-sm text-fg-muted leading-relaxed line-clamp-2 mb-3">{description}</p>
+      <p class="text-xs font-medium text-fg-subtle">{videoCount} video{videoCount !== 1 ? 's' : ''}</p>
+    </div>
+  </a>
+</article>

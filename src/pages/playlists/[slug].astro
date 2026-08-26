@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import YouTubeEmbed from '../../components/YouTubeEmbed.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const playlists = await getCollection('playlists');
+  return playlists.map((p) => ({ params: { slug: p.slug }, props: { playlist: p } }));
+}
+
+const { playlist } = Astro.props;
+const { title, description, videos, thumbnail } = playlist.data;
+const firstVideo = videos[0];
+---
+
+<BaseLayout title={title} description={description}>
+  <nav class="flex items-center gap-2 text-sm text-fg-muted mb-8" aria-label="Breadcrumb">
+    <a href="/" class="hover:text-fg transition-colors">Home</a>
+    <span aria-hidden="true">&rsaquo;</span>
+    <a href="/playlists" class="hover:text-fg transition-colors">Playlists</a>
+    <span aria-hidden="true">&rsaquo;</span>
+    <span class="text-fg font-medium truncate">{title}</span>
+  </nav>
+
+  <div class="flex flex-col lg:flex-row gap-8 mb-10">
+    <div class="flex-shrink-0 w-full lg:w-80">
+      <img
+        src={thumbnail}
+        alt=""
+        class="w-full aspect-video rounded-card border border-border object-cover bg-surface-alt"
+        width="640"
+        height="360"
+      />
+    </div>
+    <div class="flex flex-col gap-3 flex-1">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-fg leading-tight">{title}</h1>
+      <p class="text-fg-muted leading-relaxed max-w-2xl">{description}</p>
+      <p class="text-sm text-fg-muted">
+        <strong class="text-fg font-semibold">{videos.length}</strong> {videos.length === 1 ? 'video' : 'videos'}
+      </p>
+    </div>
+  </div>
+
+  <!-- Large player showing the active video -->
+  <section aria-labelledby="now-playing-label" class="max-w-3xl mx-auto mb-10">
+    <div class="mb-3 flex items-center justify-between">
+      <h2 id="now-playing-label" class="text-sm font-semibold text-fg-muted uppercase tracking-wider">Now playing</h2>
+      <span id="now-playing-title" class="text-sm font-medium text-fg truncate max-w-xs text-right">{firstVideo.title}</span>
+    </div>
+    <div id="video-player">
+      <YouTubeEmbed youtubeId={firstVideo.youtubeId} title={firstVideo.title} />
+    </div>
+  </section>
+
+  <!-- Clickable video list -->
+  <section aria-labelledby="videos-heading" class="max-w-3xl mx-auto">
+    <h2 id="videos-heading" class="text-lg font-semibold text-fg mb-4">Videos in this playlist</h2>
+    <ol id="video-list" class="flex flex-col gap-2">
+      {videos.map((video, idx) => (
+        <li>
+          <button
+            type="button"
+            class={`video-item-btn w-full text-left flex items-center gap-3 p-3 rounded-card border transition-all duration-150 group
+              ${idx === 0 ? 'border-accent-300 bg-accent-50 dark:bg-accent-900/20' : 'border-border bg-surface-alt hover:border-accent-200 hover:bg-surface-hover'}`}
+            data-youtube-id={video.youtubeId}
+            data-title={video.title}
+            data-index={String(idx)}
+          >
+            <span
+              class="video-number shrink-0 flex items-center justify-center w-7 h-7 rounded-full bg-accent-100 dark:bg-accent-800 text-accent-600 dark:text-accent-300 text-xs font-bold group-hover:bg-accent-500 group-hover:text-white transition-colors"
+              aria-hidden="true"
+            >{idx + 1}</span>
+            <div class="flex flex-col min-w-0 flex-1">
+              <span class="text-sm font-medium text-fg leading-snug">{video.title}</span>
+              {video.duration && (
+                <span class="text-xs text-fg-muted mt-0.5">{video.duration}</span>
+              )}
+            </div>
+            <svg class="w-4 h-4 text-fg-subtle shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </button>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <div class="mt-16 pt-8 border-t border-border text-center">
+    <a href="/playlists" class="inline-flex items-center gap-1.5 text-sm font-medium text-accent-500 hover:text-accent-600 transition-colors">
+      &larr; Back to all playlists
+    </a>
+  </div>
+</BaseLayout>
+
+<script>
+  function updatePlayer(youtubeId, title, btn) {
+    var playerDiv = document.getElementById('video-player');
+    var nowPlaying = document.getElementById('now-playing-title');
+    if (!playerDiv || !nowPlaying) return;
+
+    playerDiv.innerHTML = '';
+    var wrapper = document.createElement('div');
+    wrapper.className = 'relative aspect-video w-full rounded-card overflow-hidden bg-surface-alt border border-border';
+    var iframe = document.createElement('iframe');
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + youtubeId + '?autoplay=1&mute=1';
+    iframe.title = title;
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    iframe.allowFullscreen = true;
+    iframe.className = 'absolute inset-0 w-full h-full';
+    iframe.loading = 'lazy';
+    wrapper.appendChild(iframe);
+    playerDiv.appendChild(wrapper);
+    nowPlaying.textContent = title;
+
+    document.querySelectorAll('.video-item-btn').forEach(function(b) {
+      b.classList.remove('border-accent-300', 'bg-accent-50', 'dark:bg-accent-900/20');
+      b.classList.add('border-border', 'bg-surface-alt');
+    });
+    btn.classList.add('border-accent-300', 'bg-accent-50', 'dark:bg-accent-900/20');
+    btn.classList.remove('border-border', 'bg-surface-alt');
+  }
+
+  document.querySelectorAll('.video-item-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var ytId = btn.getAttribute('data-youtube-id');
+      var vidTitle = btn.getAttribute('data-title');
+      if (ytId && vidTitle) {
+        updatePlayer(ytId, vidTitle, btn);
+      }
+    });
+  });
+</script>

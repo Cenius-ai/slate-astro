@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlaylistCard from '../components/PlaylistCard.astro';
+import { getCollection } from 'astro:content';
+
+const playlists = await getCollection('playlists');
+const sorted = playlists.sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title="All Playlists" description="Browse all curated tutorial playlists — React, TypeScript, Python, CSS, and full-stack development.">
+  <header class="mb-8">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-fg mb-2">All playlists</h1>
+    <p class="text-fg-muted text-base">Browse the full library of curated tutorial collections.</p>
+  </header>
+
+  <section aria-label="Playlist search and filter">
+    <div class="mb-6">
+      <label for="playlist-filter" class="sr-only">Filter playlists</label>
+      <input
+        id="playlist-filter"
+        type="search"
+        placeholder="Filter by title or tag..."
+        autocomplete="off"
+        class="w-full max-w-md px-4 py-2.5 rounded-card border border-border bg-surface-alt text-fg placeholder:text-fg-subtle text-sm focus:outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-200 transition-colors"
+      />
+    </div>
+  </section>
+
+  <section aria-label="All playlists">
+    <div id="playlist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {sorted.map((p) => (
+        <div
+          class="playlist-item"
+          data-title={p.data.title.toLowerCase()}
+          data-description={p.data.description.toLowerCase()}
+          data-tags={(p.data.tags || []).join(' ').toLowerCase()}
+        >
+          <PlaylistCard
+            slug={p.slug}
+            title={p.data.title}
+            description={p.data.description}
+            thumbnail={p.data.thumbnail}
+            videoCount={p.data.videos.length}
+          />
+        </div>
+      ))}
+    </div>
+    <p id="no-results" class="hidden text-fg-muted text-center py-12">
+      No playlists match your filter. Try a different search term.
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  (function() {
+    var filter = document.getElementById('playlist-filter');
+    var items = document.querySelectorAll('.playlist-item');
+    var noResults = document.getElementById('no-results');
+
+    if (!filter || !noResults) return;
+
+    filter.addEventListener('input', function() {
+      var q = filter.value.toLowerCase().trim();
+      var visible = 0;
+      items.forEach(function(el) {
+        var title = el.getAttribute('data-title') || '';
+        var desc = el.getAttribute('data-description') || '';
+        var tags = el.getAttribute('data-tags') || '';
+        var haystack = title + ' ' + desc + ' ' + tags;
+        var match = !q || haystack.indexOf(q) !== -1;
+        el.style.display = match ? '' : 'none';
+        if (match) visible++;
+      });
+      noResults.classList.toggle('hidden', visible > 0);
+    });
+  })();
+</script>

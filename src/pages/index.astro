@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlaylistCard from '../components/PlaylistCard.astro';
+import { getCollection } from 'astro:content';
+
+const playlists = await getCollection('playlists');
+const featured = playlists
+  .filter((p) => p.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title="Curated Tutorial Playlists" description="Curated tutorial playlists for developers. Master React, TypeScript, Python, and more through hand-picked video collections.">
+  <section class="pb-12">
+    <div class="max-w-2xl">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-fg mb-3">
+        Curated video playlists <span class="text-accent-500">for developers</span>
+      </h1>
+      <p class="text-fg-muted text-base sm:text-lg leading-relaxed mb-6">
+        Hand-picked tutorial collections to take you from curious to confident.
+        No algorithm, no clickbait — just the best content, organized.
+      </p>
+      <a
+        href="/playlists"
+        class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-card bg-accent-500 text-white text-sm font-semibold hover:bg-accent-600 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+      >
+        Browse playlists
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section aria-labelledby="featured-heading">
+    <div class="flex items-center justify-between mb-6">
+      <h2 id="featured-heading" class="text-xl font-semibold text-fg">Featured playlists</h2>
+      <a
+        href="/playlists"
+        class="text-sm font-medium text-accent-500 hover:text-accent-600 transition-colors"
+      >
+        View all &rarr;
+      </a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {featured.map((p) => (
+        <PlaylistCard
+          slug={p.slug}
+          title={p.data.title}
+          description={p.data.description}
+          thumbnail={p.data.thumbnail}
+          videoCount={p.data.videos.length}
+        />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="About" description="About Slate — curated tutorial playlists for developers.">
+  <div class="max-w-2xl mx-auto">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-fg mb-4">About Slate</h1>
+
+    <div class="mb-10">
+      <p class="text-fg-muted text-lg leading-relaxed mb-6">
+        Slate is a carefully curated library of video tutorial playlists for developers.
+        We hand-pick the best free educational content from across the web and organize it
+        into coherent learning paths — so you spend less time searching and more time building.
+      </p>
+
+      <h2 class="text-xl font-semibold text-fg mt-10 mb-3">Our mission</h2>
+      <p class="text-fg-muted leading-relaxed mb-4">
+        The internet is overflowing with tutorials, but finding the right ones — in the right order —
+        is harder than it should be. Slate curates sequences of videos that work together as a course,
+        each playlist guiding you from fundamentals to real-world proficiency.
+      </p>
+      <p class="text-fg-muted leading-relaxed">
+        No algorithm. No clickbait thumbnails. No wasted hours on mediocre content.
+        Just the best tutorials, organized.
+      </p>
+    </div>
+
+    <div class="border-t border-border pt-10">
+      <h2 class="text-xl font-semibold text-fg mb-5">The team</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div class="rounded-card border border-border bg-surface-alt p-5">
+          <div class="w-12 h-12 rounded-full bg-accent-100 dark:bg-accent-900 flex items-center justify-center mb-3">
+            <span class="text-accent-600 dark:text-accent-300 font-bold text-lg">R</span>
+          </div>
+          <h3 class="font-semibold text-fg">Rina Okafor</h3>
+          <p class="text-sm text-fg-muted">Curator &amp; Editor</p>
+          <p class="text-sm text-fg-muted mt-2">Full-stack developer and former educator. Rina watches hundreds of tutorials so you don't have to, selecting only the most effective ones for each playlist.</p>
+        </div>
+        <div class="rounded-card border border-border bg-surface-alt p-5">
+          <div class="w-12 h-12 rounded-full bg-accent-100 dark:bg-accent-900 flex items-center justify-center mb-3">
+            <span class="text-accent-600 dark:text-accent-300 font-bold text-lg">M</span>
+          </div>
+          <h3 class="font-semibold text-fg">Marcus Chen</h3>
+          <p class="text-sm text-fg-muted">Platform Engineer</p>
+          <p class="text-sm text-fg-muted mt-2">Infrastructure and design systems. Marcus keeps the site fast, accessible, and beautiful — because learning tools deserve great UX too.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-border pt-10 mt-10">
+      <h2 class="text-xl font-semibold text-fg mb-4">Contact</h2>
+      <p class="text-fg-muted leading-relaxed mb-3">
+        Have a playlist suggestion or want to contribute? We'd love to hear from you.
+      </p>
+      <ul class="space-y-1.5 text-sm text-fg-muted">
+        <li>Email: <a href="mailto:hello@slate-playlists.dev" class="text-accent-500 hover:text-accent-600 transition-colors">hello@slate-playlists.dev</a></li>
+        <li>Twitter: <a href="https://twitter.com/slateplaylists" class="text-accent-500 hover:text-accent-600 transition-colors">@slateplaylists</a></li>
+        <li>GitHub: <a href="https://github.com/slate-playlists" class="text-accent-500 hover:text-accent-600 transition-colors">slate-playlists</a></li>
+      </ul>
+    </div>
+  </div>
+</BaseLayout>
